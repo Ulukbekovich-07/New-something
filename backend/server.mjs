@@ -3,8 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 const db=new DatabaseSync(process.env.DB||new URL('store.sqlite',import.meta.url))
-db.exec(`CREATE TABLE IF NOT EXISTS stock(id INTEGER,size TEXT,n INTEGER,PRIMARY KEY(id,size));
-CREATE TABLE IF NOT EXISTS orders(ref TEXT PRIMARY KEY,guest TEXT,token TEXT,data TEXT, UNIQUE(guest,token))`)
+db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'))
 import {products} from './catalog.mjs'
 import {hosted,create,reconcile} from './stripe.mjs'
 for(const p of products)for(const size of p.sizes)db.prepare('INSERT OR IGNORE INTO stock VALUES(?,?,20)').run(p.id,size)

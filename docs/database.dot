@@ -1,0 +1,27 @@
+digraph store {
+ graph [rankdir=LR, bgcolor="#faf7f1", pad=0.4, ranksep=0.85]
+ node [shape=plain,fontname="Helvetica",fontsize=14]
+ edge [color="#84593d",fontname="Helvetica",fontsize=11,fontcolor="#583521",penwidth=1.5]
+ orders [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10" COLOR="#d7cabb" BGCOLOR="white">
+ <TR><TD BGCOLOR="#35231b"><FONT COLOR="white"><B>orders</B>   ·   TABLE</FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">ref   TEXT   ·   PK</TD></TR>
+ <TR><TD ALIGN="LEFT">guest   TEXT</TD></TR>
+ <TR><TD ALIGN="LEFT">token   TEXT</TD></TR>
+ <TR><TD ALIGN="LEFT">data   TEXT   ·   JSON</TD></TR>
+ <TR><TD>UNIQUE (guest, token)</TD></TR></TABLE>>]
+ lines [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10" COLOR="#d7cabb" BGCOLOR="white">
+ <TR><TD BGCOLOR="#84593d"><FONT COLOR="white"><B>order_lines</B>   ·   VIEW</FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">ref   TEXT</TD></TR>
+ <TR><TD ALIGN="LEFT">line_index   INTEGER</TD></TR>
+ <TR><TD ALIGN="LEFT">id   INTEGER</TD></TR>
+ <TR><TD ALIGN="LEFT">size   TEXT</TD></TR>
+ <TR><TD ALIGN="LEFT">quantity   INTEGER</TD></TR></TABLE>>]
+ stock [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="10" COLOR="#d7cabb" BGCOLOR="white">
+ <TR><TD BGCOLOR="#35231b"><FONT COLOR="white"><B>stock</B>   ·   TABLE</FONT></TD></TR>
+ <TR><TD ALIGN="LEFT">id   INTEGER</TD></TR>
+ <TR><TD ALIGN="LEFT">size   TEXT</TD></TR>
+ <TR><TD ALIGN="LEFT">n   INTEGER</TD></TR>
+ <TR><TD>PK (id, size)</TD></TR></TABLE>>]
+ orders -> lines [label="  1 to many  \n  ref  "]
+ lines -> stock [label="  many to 1  \n  id + size  ", style=dashed]
+}
