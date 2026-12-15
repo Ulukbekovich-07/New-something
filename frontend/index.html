@@ -1,0 +1,16 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>NORVEN — Autumn / Winter Menswear</title><link rel=stylesheet href=/style.css>
+<body><main>
+<section class=hero>
+<header><a href="/" class=logo>NORVEN</a>
+<nav><button onclick="shop()">Shop</button><a href="#categories">Collections</a><button onclick="story()">Our Story</button></nav>
+<div class=tools><button aria-label="Saved items" onclick="go('saved')"><svg><path d="M12 21L3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z"/></svg></button>
+<button aria-label="Search" onclick="shop(true)"><svg><circle cx="10" cy="10" r="7.3"/><path d="M16 16l6 6"/></svg></button>
+<button aria-label="My orders" onclick="historyView()"><svg><circle cx="12" cy="7" r="4"/><path d="M4 22v-2a8 6 0 0 1 16 0v2"/></svg></button>
+<button aria-label="Shopping bag" onclick="cart()"><svg><path d="M4 7h16l1 14H3zM9 10V5a3 3 0 0 1 6 0v5"/></svg><span id=count></span></button>
+<button class=mobile aria-label=Menu onclick="menu()"><svg><path d="M1 8h22M1 16h22"/></svg></button></div></header>
+<div class=campaign><div class=row><span>AUTUMN / WINTER 2025</span><button onclick="shop()">SHOP COLLECTION <b></b></button></div>
+<h1>N<span>O</span>RV<span>E</span>N</h1></div></section>
+<div id=page></div>
+<footer><a class=logo href="/">NORVEN</a><button onclick="story()">Our Story</button><button onclick="historyView()">My Orders</button><a onclick="window.scrollTo(0,0);return false" href="#">Back to top ↑</a></footer>
+</main><dialog><div class=bar><strong></strong><button aria-label="Close" onclick="dlg.close()">×</button></div><article></article></dialog>
+<script src=/app.js></script></body></html>
