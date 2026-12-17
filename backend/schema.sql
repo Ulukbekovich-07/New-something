@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS orders (
     guest TEXT,
     token TEXT,
     data  TEXT,
+    user_id INTEGER REFERENCES customers(id),
     UNIQUE (guest, token)
 );
 
