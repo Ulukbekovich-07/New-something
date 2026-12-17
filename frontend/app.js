@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),dlg=$('dialog'),panel=$('article')
-let products=[],stock=[],orders=[],bag=read('bag')
+let products=[],stock=[],orders=[],bag=read('bag'),currentUser=null
 function fit(){
  const h=$('h1'),r=document.createRange()
  h.style.transform="none";if(!h.offsetWidth)return
@@ -25,16 +25,16 @@ const available=(id,size)=>stock.find(s=>s.id===id&&s.size===size)?.n||0
 const left=(p,size)=>available(p.id,size)-(bag.find(l=>l.id===p.id&&l.size===size)?.q||0)
 async function refresh(){
  const data=await (await fetch('/api/store')).json()
- ;({products,stock,orders,hosted}=data)
+ ;({products,stock,orders,hosted,user:currentUser}=data)
  categories=[...new Set(products.map(p=>p.category))]
  bag=bag.filter(l=>products[l?.id]?.sizes.includes(l.size)&&Number.isInteger(l.q)&&l.q>0&&l.q<=20)
  save()
 }
 function go(path){dlg.close();if(location.hash==='#'+path)route();else location.hash=path}
 function shop(search=false){go(search?'search':'shop')}
-function menu(){show('NORVEN',action('Shop all','shop()')+action('Collections',"go('categories')")+action('Our Story','story()')+action('My Orders','historyView()'))}
+function menu(){show('NORVEN',action('Shop all','shop()')+action('Collections',"go('categories')")+action('Our Story','story()')+action('My Orders','historyView()')+action(currentUser?'My account':'Register / log in','accountView()')+(currentUser?.role==='admin'?action('Admin · Customers','adminView()'):''))}
 function story(){go('story')}
-function historyView(){go('orders')}
+function historyView(){go('orders')}\nfunction accountView(){go('account')}\nfunction adminView(){go('admin')}
 function tiles(){
  return '<section id=collection>'+[0,1,2,3,10,22,40].map(id=>`<a class=tile href="#shop/${products[id].category}">${img(id)}<span>${products[id].category}<i></i></span></a>`).join('')+'</section>'
 }
@@ -81,6 +81,27 @@ function product(p){
  }
 }
 let timer
+
+function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function accountPage(){
+ page.innerHTML='<section class=wrap><h2>'+(currentUser?'My account':'Your NORVEN account')+'</h2>'+(currentUser?'<p>Signed in as <strong>'+escapeText(currentUser.name)+'</strong><br>'+escapeText(currentUser.email)+'</p><button class=primary id=logout>Log out</button>'+(currentUser.role==='admin'?'<button class=primary id=admin>View customers</button>':''):'<div class=detail><form id=registerForm><h3>Create account</h3><label>Full name<input name=name required maxlength=100 autocomplete=name></label><label>Email<input name=email type=email required maxlength=200 autocomplete=email></label><label>Password<input name=password type=password required minlength=10 maxlength=128 autocomplete=new-password></label><button class=primary>Create account</button><p role=alert></p></form><form id=loginForm><h3>Already registered?</h3><label>Email<input name=email type=email required autocomplete=email></label><label>Password<input name=password type=password required autocomplete=current-password></label><button class=primary>Log in</button><p role=alert></p></form></div>')+'</section>'
+ $('#logout')?.addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST'});await refresh();route()})
+ $('#admin')?.addEventListener('click',adminView)
+ for(const [id,url] of [['registerForm','/api/register'],['loginForm','/api/login']]){
+ const form=$('#'+id);if(!form)continue
+ form.onsubmit=async e=>{
+ e.preventDefault();const button=form.querySelector('button'),alert=form.querySelector('[role=alert]');button.disabled=true;alert.textContent=''
+ try{const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const result=await response.json();if(!response.ok)throw Error(result);await refresh();accountPage()}
+ catch(error){alert.textContent=String(error.message||error);button.disabled=false}
+ }
+ }
+}
+function adminPage(){
+ if(currentUser?.role!=='admin'){page.innerHTML='<section class=wrap><h2>Administrator access required</h2><a class=link href="#account">Sign in</a></section>';return}
+ page.innerHTML='<section class=wrap><h2>Registered customers</h2><p>Customer accounts visible to the store administrator.</p><div id=customerList>Loading customers…</div></section>'
+ fetch('/api/admin/customers').then(async r=>{const data=await r.json();if(!r.ok)throw Error(data);$('#customerList').innerHTML=data.customers.length?'<div class=grid>'+data.customers.map(c=>'<div class=card><div><strong>'+escapeText(c.name)+'</strong></div><p>'+escapeText(c.email)+'</p><small>Joined '+new Date(c.createdAt).toLocaleDateString()+' · '+c.orderCount+' orders</small></div>').join('')+'</div>':'<p>No customers have registered yet.</p>'}).catch(e=>$('#customerList').textContent=e.message)
+}
+
 function route(){
  clearTimeout(timer)
  dlg.close()
@@ -90,6 +111,8 @@ function route(){
  document.title=(p?.name||key||kind||'Menswear')+' — NORVEN'
  if(!kind){page.innerHTML=tiles()+'<section class=wrap><h2>Seasonal selection</h2>'+cards([4,17,25,40].map(i=>products[i]))+'<a class=link href="#shop">Shop all menswear</a></section>';fit()}
  else if(kind==='categories')page.innerHTML='<h2 class=heading>Collections</h2>'+tiles()
+ else if(kind==='account')accountPage()
+ else if(kind==='admin')adminPage()
  else if(kind==='story')page.innerHTML='<section class=wrap><h2>Our Story</h2><img width="100%" src="/images/hero.webp" alt="Norven campaign"><p class=story>NORVEN builds a wardrobe around pieces that work together. Our first collection pairs the structure of a wool coat with soft knits, relaxed shirts and the clean lines of pleated trousers.</p><a class=link href="#shop">Explore the collection</a></section>'
  else if(kind==='product'&&p)product(p)
  else if(kind==='orders'||kind==='paid'){
