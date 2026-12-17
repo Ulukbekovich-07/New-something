@@ -55,3 +55,22 @@ FROM order_lines AS l
 LEFT JOIN stock AS s ON s.id = l.id AND s.size = l.size
 ORDER BY l.ref, l.line_index;
 ```
+
+
+## Customer accounts and administration
+
+Customers can register with a name, email address, and password (minimum 10 characters), sign in, and log out. Passwords are stored as salted scrypt hashes, never as plain text. Login sessions use HTTP-only cookies and expire after 30 days. Orders placed while signed in are linked to the customer and appear in that customer's order history. Existing guest checkout remains available.
+
+### Configure the store administrator on Render
+
+Set these environment variables in the Render service dashboard. Do not commit real credentials to GitHub:
+
+- \`ADMIN_EMAIL\` — administrator login email.
+- \`ADMIN_PASSWORD\` — a strong, unique password (10–128 characters).
+- \`ADMIN_NAME\` — optional display name; defaults to \`Store Administrator\`.
+
+At startup, the server creates or updates the account matching \`ADMIN_EMAIL\` with the administrator role. Sign in on the website using those credentials, open the menu, and select **Admin · Customers** to view registered customer names, email addresses, registration dates, and order counts. Only an authenticated administrator can access this endpoint and page. Never share the administrator password with customers.
+
+### Database and deployment notes
+
+The database now includes customer accounts and sessions, plus a customer link on orders. Existing SQLite databases are upgraded automatically when the server starts. For Render persistent storage, set \`DB=/var/data/store.sqlite\` and attach a disk mounted at \`/var/data\`. The server creates the database directory if needed. Keep the persistent disk attached to retain accounts and orders across deployments. Production should use HTTPS so session cookies are marked Secure.
